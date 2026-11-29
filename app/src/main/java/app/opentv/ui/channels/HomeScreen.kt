@@ -298,213 +298,24 @@ fun HomeScreen(
         )
     }
 
-    Row(Modifier.fillMaxSize()) {
-
-        // ---- Category rail -----------------------------------------------------------------
-        // Width animates to 0 while focus is in the guide (see onFocusRow) so the grid gets the
-        // whole screen; d-pad LEFT from the guide's channel column slides it back (onExitLeft…).
-        if (!compact) Column(
-            Modifier
-                .width(railWidth)
-                .fillMaxHeight()
-                .background(MaterialTheme.colorScheme.surface)
-                .clipToBounds()
-                .padding(vertical = 16.dp),
-        ) {
-            Text(
-                stringResource(R.string.nav_live_tv),
-                style = MaterialTheme.typography.headlineMedium,
-                modifier = Modifier.padding(horizontal = 20.dp),
+    // XutosTV: no category rail, no preview, no guide — every channel as a logo grid.
+    LaunchedEffect(Unit) { viewModel.selectSource(null); viewModel.search("") }
+    Box(Modifier.fillMaxSize()) {
+        if (rows.isEmpty()) {
+            when {
+                // Work genuinely in progress: a sync is running, the catalogue check hasn't
+                // returned yet, or channels ARE on disk and the list is still building.
+                isSyncing || channelsPresent == null || channelsPresent == true -> LoadingState(isSyncing)
+                hasSources -> ChannelsErrorState(onRetry = onRefresh, onEditProvider = onAddSource)
+                else -> EmptyState(onAddSource)
+            }
+        } else {
+            ChannelGrid(
+                rows = rows,
+                onPlay = { row -> requestLive(row.primary) },
+                onDetails = { row -> channelMenu = row },
+                minTileWidth = if (compact) 100.dp else 140.dp,
             )
-            Spacer(Modifier.height(12.dp))
-            // The top "Search channels" bar was removed — Search now lives in the global nav rail.
-
-            LazyColumn(
-                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
-                // Provider switch — only when there's more than one source. Lets the user keep
-                // several playlists and flip between them (cardiodoc's request); "All" folds them.
-                if (sources.size > 1) {
-                    item(key = "provider-header") {
-                        Text(
-                            stringResource(R.string.channels_manager_source_header),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                        )
-                    }
-                    item(key = "provider-all") {
-                        RailEntry(
-                            label = stringResource(R.string.channels_manager_all_sources),
-                            selected = selectedSource == null,
-                            onClick = { viewModel.selectSource(null) },
-                        )
-                    }
-                    items(sources, key = { "src-${it.id}" }) { source ->
-                        RailEntry(
-                            label = source.name,
-                            selected = selectedSource == source.id,
-                            onClick = { viewModel.selectSource(source.id) },
-                        )
-                    }
-                    item(key = "provider-divider") { Spacer(Modifier.height(10.dp)) }
-                }
-                // The currently-selected entry carries the rail's FocusRequester, so reopening the
-                // rail (d-pad LEFT in the guide) lands focus straight back on the current category.
-                item {
-                    RailEntry(
-                        label = stringResource(R.string.guide_favourites),
-                        selected = favouritesOnly,
-                        onClick = viewModel::selectFavourites,
-                        modifier = if (favouritesOnly) Modifier.focusRequester(railFocusRequester) else Modifier,
-                    )
-                }
-                item {
-                    val allSelected = !favouritesOnly && selectedCategory == null
-                    RailEntry(
-                        label = stringResource(R.string.guide_all_channels),
-                        selected = allSelected,
-                        onClick = { viewModel.selectCategory(null) },
-                        modifier = if (allSelected) Modifier.focusRequester(railFocusRequester) else Modifier,
-                    )
-                }
-                items(categories, key = { it.key }) { group ->
-                    val groupSelected = !favouritesOnly && selectedCategory == group.key
-                    RailEntry(
-                        label = group.label,
-                        selected = groupSelected,
-                        onClick = { viewModel.selectCategory(group.key) },
-                        modifier = if (groupSelected) Modifier.focusRequester(railFocusRequester) else Modifier,
-                    )
-                }
-            }
-        }
-
-        // ---- Preview + guide ---------------------------------------------------------------
-        Column(Modifier.weight(1f)) {
-            if (compact) {
-                CompactCategoryBar(
-                    sources = sources,
-                    selectedSource = selectedSource,
-                    onSelectSource = viewModel::selectSource,
-                    categories = categories,
-                    favouritesOnly = favouritesOnly,
-                    selectedCategory = selectedCategory,
-                    onFavourites = viewModel::selectFavourites,
-                    onCategory = viewModel::selectCategory,
-                )
-            }
-            if (rows.isEmpty()) {
-                when {
-                    favouritesOnly -> NoFavouritesState()
-                    // Work genuinely in progress: a sync is running, the catalogue check hasn't
-                    // returned yet, or channels ARE on disk and the guide is still building. A
-                    // large provider takes a while, and showing "No channels" during it reads as
-                    // failure — which is how someone concludes an app is broken thirty seconds
-                    // after installing it.
-                    isSyncing || channelsPresent == null || channelsPresent == true -> LoadingState(isSyncing)
-                    // Nothing is syncing and the catalogue is confirmed empty. With a provider
-                    // configured, the last load failed or returned nothing — surface a clear error
-                    // with Retry and a way back to setup instead of spinning forever.
-                    hasSources -> ChannelsErrorState(onRetry = onRefresh, onEditProvider = onAddSource)
-                    else -> EmptyState(onAddSource)
-                }
-            } else {
-                // Hand the player the list you're browsing so it can zap channel up/down.
-                fun goFullscreen(channel: Channel) = requestLive(channel)
-
-                // Record the highlighted channel's now-programme (bounded to its end), or stop it
-                // if it's already recording. Powers the preview pane's quick record dot.
-                fun recordSelected() {
-                    val row = highlightedRow ?: return
-                    val active = activeRecordings.firstOrNull { it.channelId == row.primary.id }
-                    if (active != null) {
-                        graph.recordingEngine.stop(active.id)
-                        Toast.makeText(context, context.getString(R.string.rec_recording_stopped), Toast.LENGTH_SHORT).show()
-                    } else {
-                        recordScope.launch { graph.recordingEngine.startChannel(row.primary, row.now) }
-                        Toast.makeText(context, context.getString(R.string.rec_recording_started_see_tab, row.primary.shownName), Toast.LENGTH_LONG).show()
-                        promptBackgroundIfNeeded()
-                    }
-                }
-
-                val dayLabel = when (guideDayOffset) {
-                    0 -> stringResource(R.string.guide_today)
-                    1 -> stringResource(R.string.guide_tomorrow)
-                    else -> remember(windowStart) {
-                        SimpleDateFormat("EEE d MMM", Locale.getDefault()).format(Date(windowStart))
-                    }
-                }
-                if (!compact) GuidePreview(
-                    row = highlightedRow,
-                    nowMillis = nowMillis,
-                    onWatch = { highlightedRow?.let { goFullscreen(it.primary) } },
-                    onRefresh = onRefresh,
-                    onAddSource = onAddSource,
-                    previewPlayer = if (previewEnabled && !recordingActive) previewController.player else null,
-                    isRecording = highlightedRow?.primary?.id?.let { id ->
-                        activeRecordings.any { it.channelId == id }
-                    } == true,
-                    onRecord = { recordSelected() },
-                    dayLabel = dayLabel,
-                    canGoPrevDay = guideDayOffset > 0,
-                    onPrevDay = { viewModel.nudgeGuideDay(-1) },
-                    onNextDay = { viewModel.nudgeGuideDay(1) },
-                )
-                // Shared by both layouts: focus follows the highlight and collapses the rail; LEFT
-                // from the leftmost element reopens the rail (consumed only when it was hidden).
-                val onFocusChannel: (ChannelsViewModel.Row) -> Unit = {
-                    highlightedRow = it
-                    railExpanded = false
-                }
-                val onExitLeftChannel: () -> Boolean = {
-                    if (!railExpanded) {
-                        railExpanded = true
-                        pendingRailFocus = true
-                        true
-                    } else {
-                        false
-                    }
-                }
-                if (compact) {
-                    // Touch: a tap watches, a long press opens the same menu OK does on a remote.
-                    ChannelList(
-                        rows = rows,
-                        selectedKey = null,
-                        onSelectRow = { row -> goFullscreen(row.primary) },
-                        onLongPressRow = { row -> channelMenu = row },
-                        onFocusRow = { highlightedRow = it },
-                        onToggleFavourite = { viewModel.toggleFavourite(it) },
-                        modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
-                    )
-                } else if (channelLayout == AppSettings.ChannelLayout.LIST) {
-                    ChannelList(
-                        rows = rows,
-                        selectedKey = highlightedRow?.key,
-                        onSelectRow = { row -> channelMenu = row },
-                        onFocusRow = onFocusChannel,
-                        onToggleFavourite = { viewModel.toggleFavourite(it) },
-                        onExitLeftFromChannel = onExitLeftChannel,
-                        modifier = Modifier.weight(1f).padding(start = 12.dp, end = 12.dp),
-                    )
-                } else {
-                    GuideGrid(
-                        rows = rows,
-                        windowStartMillis = windowStart,
-                        dayOffset = guideDayOffset,
-                        selectedKey = highlightedRow?.key,
-                        // OK on a channel opens its menu: Watch, Record now, Schedule a later show,
-                        // Record series. The preview already follows the highlight as you browse.
-                        onSelectRow = { row -> channelMenu = row },
-                        onFocusRow = onFocusChannel,
-                        onProgramme = { row, programme -> recordTarget = row to programme },
-                        onToggleFavourite = { viewModel.toggleFavourite(it) },
-                        onExitLeftFromChannel = onExitLeftChannel,
-                        modifier = Modifier.weight(1f).padding(start = 12.dp, end = 12.dp),
-                    )
-                }
-            }
         }
     }
 

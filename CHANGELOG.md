@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.14.1
+
+- **Grelha de canais** — a TV em direto mostra sempre todos os canais, em quadrados com o logótipo,
+  várias colunas. OK para ver; OK longo (ou a tecla Menu) para o menu do canal (favorito, ocultar…).
+- **Sem categorias, pré-visualização nem guia** no ecrã de TV em direto.
+- **Nome XutosTV**.
+
 ## 0.14.0 — Xutos TV
 
 - **Xutos TV** — novo nome, ícone e banner de TV (bola de futebol sobre relva) e identificador
