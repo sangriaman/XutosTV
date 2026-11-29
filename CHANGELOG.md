@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.15.1
+
+- Junta tudo desde a 0.14.3: **sair sem confirmação**, **sem reprodução em segundo plano** e
+  **releases publicadas automaticamente**. (A release 0.15.0 tinha o código da 0.14.3.)
+
 ## 0.14.4
 
 - **Sair sem confirmação** — Voltar no ecrã inicial fecha logo a app, sem a pergunta "Sair do XutosTV?".
