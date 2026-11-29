@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.14.3
+
+- **Tudo em português** — traduzidos os 253 textos que faltavam (sair, transferências, biblioteca,
+  diagnóstico, otimização…), e a app abre em português mesmo numa TV configurada noutra língua
+  (pode mudar em Definições → Idioma).
+
 ## 0.14.2
 
 - **Atualizações do XutosTV** — a app procura versões novas nas releases do repositório XutosTV e
