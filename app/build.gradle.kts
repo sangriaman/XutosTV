@@ -14,8 +14,8 @@ android {
         applicationId = "pt.sangriaman.xutostv"
         minSdk = 23
         targetSdk = 35
-        versionCode = 28
-        versionName = "0.14.3"
+        versionCode = 29
+        versionName = "0.14.4"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
