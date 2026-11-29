@@ -29,7 +29,6 @@ import app.opentv.data.repo.CatalogRepository
 import app.opentv.data.repo.GenreGroup
 import app.opentv.data.repo.MovieVariantGroup
 import app.opentv.data.repo.PersonTitle
-import app.opentv.data.repo.distinctByQuality
 import app.opentv.R
 import app.opentv.pairing.ManagerServer
 import app.opentv.sync.NasSync
@@ -293,7 +292,7 @@ class ChannelsViewModel(app: Application) : AndroidViewModel(app) {
         /** Every programme for this channel inside the guide window, start-ordered. */
         val programmes: List<Programme>,
     ) {
-        val key: Any get() = if (primary.groupKey.isEmpty()) primary.id else primary.groupKey
+        val key: Any get() = primary.id
     }
 
     /**
@@ -428,29 +427,13 @@ class ChannelsViewModel(app: Application) : AndroidViewModel(app) {
         // in ready-made, rather than regrouping the whole EPG on every category tap. Grouping is
         // kept out of SQL because the programme query cannot take a channel-id list without
         // hitting SQLite's bound-variable cap, and quality-variant folding is pure list work.
-        val groups = LinkedHashMap<Any, MutableList<Channel>>()
-        for (channel in channels) {
-            val key: Any = channel.groupKey.ifEmpty { channel.id }
-            groups.getOrPut(key) { mutableListOf() } += channel
-        }
-
-        val total = groups.size.coerceAtLeast(1)
+        // Every channel is its own row: nothing is folded or dropped as a "duplicate". The
+        // in-player quality switch still finds sibling variants through the repository.
+        val total = channels.size.coerceAtLeast(1)
         var built = 0
-        // A snapshot, deliberately: a row is rebuilt when the channel list changes, not every time
-        // a test finishes. The player asks again at the moment of tuning, so a stale row still
-        // opens the right copy.
-        val picks = graph.diagnostics.picks.value
-        return groups.values.map { group ->
-            // Best quality first; among equals, the copy that tested strongest.
-            group.sortWith(
-                compareByDescending<Channel> { it.qualityRank }
-                    .thenByDescending { app.opentv.diagnostics.CopyPicker.sortWeight(picks[it.id]) },
-            )
-            // Only genuinely different qualities are switchable; identical-quality dupes
-            // (same stream in two categories) collapse to one, so no false "2 qualities".
-            val variants = distinctByQuality(group)
-            val primary = if (picks.isEmpty()) variants.first()
-            else app.opentv.diagnostics.DiagnosticsRepository.preferredAmong(variants.first(), variants, picks)
+        return channels.map { channel ->
+            val variants = listOf(channel)
+            val primary = channel
 
             // Walk every variant's guide-id candidates (override → provider → matched)
             // and use the first that actually has programmes. An id that never lights up
@@ -633,6 +616,13 @@ class ChannelsViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             row.variants.forEach { graph.catalogRepository.setChannelHidden(it.id, hidden) }
         }
+    }
+
+    /** Multi-select: hide or show every variant of every given row in one go. */
+    fun setRowsHidden(rows: Collection<Row>, hidden: Boolean) {
+        val ids = rows.flatMap { row -> row.variants.map { it.id } }
+        if (ids.isEmpty()) return
+        viewModelScope.launch { graph.catalogRepository.setChannelsHidden(ids, hidden) }
     }
 
     fun toggleFavourite(row: Row) {

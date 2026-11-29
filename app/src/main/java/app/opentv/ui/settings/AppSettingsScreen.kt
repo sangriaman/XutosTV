@@ -68,6 +68,7 @@ fun AppSettingsScreen(onBack: () -> Unit) {
     val liveEnabled by settings.liveEnabled.collectAsState()
     val moviesEnabled by settings.moviesEnabled.collectAsState()
     val seriesEnabled by settings.seriesEnabled.collectAsState()
+    val libraryEnabled by settings.libraryEnabled.collectAsState()
 
     // A refresh next to each content toggle kicks a full catalogue re-sync (which now honours the
     // toggles, so a type just switched on is fetched). Runs as background work so it isn't cut short
@@ -139,6 +140,13 @@ fun AppSettingsScreen(onBack: () -> Unit) {
                 checked = seriesEnabled,
                 onToggle = settings::setSeriesEnabled,
                 onRefresh = onRefreshContent,
+            )
+            ContentToggleRow(
+                title = stringResource(R.string.nav_library),
+                subtitle = stringResource(R.string.xutos_content_library_subtitle),
+                checked = libraryEnabled,
+                onToggle = settings::setLibraryEnabled,
+                onRefresh = null,
             )
         }
 
@@ -428,7 +436,7 @@ private fun ContentToggleRow(
     subtitle: String,
     checked: Boolean,
     onToggle: (Boolean) -> Unit,
-    onRefresh: () -> Unit,
+    onRefresh: (() -> Unit)?,
 ) {
     Row(
         Modifier.fillMaxWidth(),
@@ -448,11 +456,13 @@ private fun ContentToggleRow(
             )
         }
         Spacer(Modifier.width(8.dp))
-        IconButton(onClick = onRefresh) {
-            Icon(
-                Icons.Filled.Refresh,
-                contentDescription = stringResource(R.string.settings_content_refresh),
-            )
+        if (onRefresh != null) {
+            IconButton(onClick = onRefresh) {
+                Icon(
+                    Icons.Filled.Refresh,
+                    contentDescription = stringResource(R.string.settings_content_refresh),
+                )
+            }
         }
         Spacer(Modifier.width(8.dp))
         Switch(checked = checked, onCheckedChange = onToggle)

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.14.0 — Xutos TV
+
+- **Xutos TV** — novo nome, ícone e banner de TV (bola de futebol sobre relva) e identificador
+  próprio (`pt.sangriaman.xutostv`), por isso instala ao lado do OpenTV original.
+- **Todos os canais** — a lista deixa de juntar ou descartar canais considerados repetidos; canais M3U
+  com o mesmo `tvg-id` passam todos a ser importados, e o nome mostra o país e a qualidade.
+- **Ocultar vários canais de uma vez** — em Definições → Canais, "Selecionar", escolher vários com OK
+  e carregar em "Ocultar" ou "Mostrar".
+- **Só TV em direto** — filmes, séries e biblioteca vêm desligados; podem ser ligados em
+  Definições → Conteúdo.
+- **APK com o nome Xutos TV** — as releases passam a ter `XutosTV.apk`.
+
 ## 0.13.0
 
 - **Portrait mode on phones.** Hold the phone upright and OpenTV now lays itself out for it: a
