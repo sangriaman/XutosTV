@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.14.2
+
+- **Atualizações do XutosTV** — a app procura versões novas nas releases do repositório XutosTV e
+  oferece "Atualizar" para descarregar e instalar. Também em Definições → Sobre → Procurar atualizações.
+
 ## 0.14.1
 
 - **Grelha de canais** — a TV em direto mostra sempre todos os canais, em quadrados com o logótipo,
