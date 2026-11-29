@@ -122,12 +122,15 @@ fun MainScreen(
     val liveEnabled by settings.liveEnabled.collectAsState()
     val moviesEnabled by settings.moviesEnabled.collectAsState()
     val seriesEnabled by settings.seriesEnabled.collectAsState()
-    val visibleTabs = remember(liveEnabled, moviesEnabled, seriesEnabled) {
+    val libraryEnabled by settings.libraryEnabled.collectAsState()
+    val visibleTabs = remember(liveEnabled, moviesEnabled, seriesEnabled, libraryEnabled) {
         buildList {
             if (liveEnabled) add(Tab.LIVE)
             if (moviesEnabled) add(Tab.MOVIES)
             if (seriesEnabled) add(Tab.SHOWS)
-            add(Tab.LIBRARY)
+            if (libraryEnabled) add(Tab.LIBRARY)
+            // Never an empty shell: with everything switched off, Live TV stays.
+            if (isEmpty()) add(Tab.LIVE)
         }
     }
     // The default/home tab is the first visible one — Live TV normally, otherwise the first type
@@ -301,7 +304,7 @@ private fun CompactTopBar(
     ) {
         Image(
             painter = painterResource(R.drawable.ic_opentv_logo),
-            contentDescription = "OpenTV",
+            contentDescription = "Xutos TV",
             modifier = Modifier.size(28.dp),
         )
         Spacer(Modifier.width(12.dp))
@@ -406,13 +409,13 @@ private fun NavRail(
         ) {
             Image(
                 painter = painterResource(R.drawable.ic_opentv_logo),
-                contentDescription = "OpenTV",
+                contentDescription = "Xutos TV",
                 modifier = Modifier.size(34.dp),
             )
             if (expanded) {
                 Spacer(Modifier.width(12.dp))
                 Text(
-                    "OpenTV",
+                    "Xutos TV",
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold,

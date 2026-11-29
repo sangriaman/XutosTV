@@ -560,6 +560,11 @@ class CatalogRepository(
 
     suspend fun setChannelHidden(id: Long, hidden: Boolean) = channelDao.setHidden(id, hidden)
 
+    /** Hides or shows many channels at once (the channel manager's multi-select). */
+    suspend fun setChannelsHidden(ids: Collection<Long>, hidden: Boolean) = withContext(Dispatchers.IO) {
+        ids.distinct().chunked(900).forEach { channelDao.setHiddenMany(it, hidden) }
+    }
+
     /** Sets (or clears, on blank) a channel's manual rename. Trimmed; a blank name clears it. */
     suspend fun setChannelCustomName(id: Long, name: String?) =
         channelDao.setCustomName(id, name?.trim()?.takeIf { it.isNotBlank() })
@@ -810,8 +815,15 @@ class CatalogRepository(
                     if (rank == 0) rank = c.qualityRank
                 }
             }
+            // Channels are no longer folded together, so keep what tells look-alikes apart:
+            // the country tag and the quality from the name ("PT| SPORT TV 1 HD").
+            val shown = buildString {
+                n.region?.let { append(it.uppercase()).append("| ") }
+                append(n.baseName)
+                if (n.qualityLabel.isNotBlank()) append(' ').append(n.qualityLabel)
+            }
             channel.copy(
-                displayName = n.baseName,
+                displayName = shown,
                 groupKey = n.groupKey,
                 qualityRank = rank,
                 qualityLabel = label,
@@ -940,6 +952,6 @@ class CatalogRepository(
          * already-imported channels. The app compares it against a stored value on launch
          * and runs [renormalizeAll] once when it moves.
          */
-        const val NORMALIZER_VERSION = 2
+        const val NORMALIZER_VERSION = 3
     }
 }

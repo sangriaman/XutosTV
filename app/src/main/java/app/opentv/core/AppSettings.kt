@@ -260,13 +260,22 @@ class AppSettings private constructor(context: Context) {
      * type's catalogue on the next sync (the speed-up) and hides its tab; already-synced rows are
      * left in place, so turning it back on and refreshing brings everything straight back.
      */
+    /** Xutos TV is live-TV first: the Library tab (recordings and downloads) is off unless switched on. */
+    private val _libraryEnabled = MutableStateFlow(prefs.getBoolean(KEY_CONTENT_LIBRARY, false))
+    val libraryEnabled: StateFlow<Boolean> = _libraryEnabled.asStateFlow()
+
+    fun setLibraryEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_CONTENT_LIBRARY, enabled).apply()
+        _libraryEnabled.value = enabled
+    }
+
     private val _liveEnabled = MutableStateFlow(prefs.getBoolean(KEY_CONTENT_LIVE, true))
     val liveEnabled: StateFlow<Boolean> = _liveEnabled.asStateFlow()
 
-    private val _moviesEnabled = MutableStateFlow(prefs.getBoolean(KEY_CONTENT_MOVIES, true))
+    private val _moviesEnabled = MutableStateFlow(prefs.getBoolean(KEY_CONTENT_MOVIES, false))
     val moviesEnabled: StateFlow<Boolean> = _moviesEnabled.asStateFlow()
 
-    private val _seriesEnabled = MutableStateFlow(prefs.getBoolean(KEY_CONTENT_SERIES, true))
+    private val _seriesEnabled = MutableStateFlow(prefs.getBoolean(KEY_CONTENT_SERIES, false))
     val seriesEnabled: StateFlow<Boolean> = _seriesEnabled.asStateFlow()
 
     fun setLiveEnabled(enabled: Boolean) {
@@ -501,6 +510,7 @@ class AppSettings private constructor(context: Context) {
         private const val KEY_CONTENT_LIVE = "content_live"
         private const val KEY_CONTENT_MOVIES = "content_movies"
         private const val KEY_CONTENT_SERIES = "content_series"
+        private const val KEY_CONTENT_LIBRARY = "content_library"
         private const val KEY_LAST_CHANNEL = "last_channel_id"
         private const val KEY_RESIZE_MODE = "player_resize_mode"
         private const val KEY_LANGUAGE = "language_tag"
