@@ -162,9 +162,10 @@ class MainActivity : ComponentActivity() {
         maybeEnterPip()
     }
 
-    private fun supportsPip(): Boolean =
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
-            packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
+    // XutosTV never keeps playing outside the app: no picture-in-picture (Home stops playback
+    // instead — see the lifecycle observers in PlayerScreen / VodPlayerScreen).
+    @Suppress("FunctionOnlyReturningConstant")
+    private fun supportsPip(): Boolean = false
 
     fun maybeEnterPip() {
         if (!app.opentv.core.PipState.eligible || !app.opentv.core.PipState.isPlaying) return

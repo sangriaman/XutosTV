@@ -190,6 +190,20 @@ fun VodPlayerScreen(
         }
     }
 
+    // XutosTV: never play in the background — leaving the app pauses the film (and saves where
+    // you were); press play to carry on when you come back.
+    val vodLifecycle = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    DisposableEffect(vodLifecycle) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_STOP) {
+                controller.player.pause()
+                scope.launch { savePosition() }
+            }
+        }
+        vodLifecycle.lifecycle.addObserver(observer)
+        onDispose { vodLifecycle.lifecycle.removeObserver(observer) }
+    }
+
     // Keep the screen awake during playback — see the note in PlayerScreen; a film is exactly when
     // the screensaver must not fire. Window flag is the reliable path; keepScreenOn is a backstop.
     DisposableEffect(Unit) {

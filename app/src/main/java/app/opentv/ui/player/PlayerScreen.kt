@@ -162,6 +162,27 @@ fun PlayerScreen(
             diagnostics = recorder,
         )
     }
+    // XutosTV: never play in the background. Leaving the app (Home, another app, screen off)
+    // stops the stream; coming back re-tunes the same channel at the live edge.
+    val playerLifecycle = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    DisposableEffect(playerLifecycle) {
+        var stoppedInBackground = false
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            when (event) {
+                androidx.lifecycle.Lifecycle.Event.ON_STOP -> {
+                    controller.player.pause()
+                    stoppedInBackground = true
+                }
+                androidx.lifecycle.Lifecycle.Event.ON_START -> if (stoppedInBackground) {
+                    stoppedInBackground = false
+                    controller.retry()
+                }
+                else -> Unit
+            }
+        }
+        playerLifecycle.lifecycle.addObserver(observer)
+        onDispose { playerLifecycle.lifecycle.removeObserver(observer) }
+    }
     val liveStats by recorder.live.collectAsState()
     val statsOverlay by settings.statsOverlayEnabled.collectAsState()
     val autoSwitch by settings.autoSwitchOnBuffering.collectAsState()

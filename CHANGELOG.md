@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.14.4
+
+- **Sair sem confirmação** — Voltar no ecrã inicial fecha logo a app, sem a pergunta "Sair do XutosTV?".
+- **Sem reprodução em segundo plano** — ao sair da app (botão Início, outra app, ecrã desligado) o canal
+  para; ao voltar, o mesmo canal recomeça em direto. Os filmes ficam em pausa. Sai também a janela
+  flutuante (imagem na imagem).
+
 ## 0.14.3
 
 - **Tudo em português** — traduzidos os 253 textos que faltavam (sair, transferências, biblioteca,
