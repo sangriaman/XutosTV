@@ -260,7 +260,7 @@ class AppSettings private constructor(context: Context) {
      * type's catalogue on the next sync (the speed-up) and hides its tab; already-synced rows are
      * left in place, so turning it back on and refreshing brings everything straight back.
      */
-    /** Xutos TV is live-TV first: the Library tab (recordings and downloads) is off unless switched on. */
+    /** XutosTV is live-TV first: the Library tab (recordings and downloads) is off unless switched on. */
     private val _libraryEnabled = MutableStateFlow(prefs.getBoolean(KEY_CONTENT_LIBRARY, false))
     val libraryEnabled: StateFlow<Boolean> = _libraryEnabled.asStateFlow()
 
