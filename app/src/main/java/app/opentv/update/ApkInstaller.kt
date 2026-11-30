@@ -89,6 +89,8 @@ class ApkInstaller(private val http: OkHttpClient) {
             putExtra(Intent.EXTRA_NOT_UNKNOWN_SOURCE, true)
             putExtra(Intent.EXTRA_RETURN_RESULT, true)
         }
+        // The installer covers the app; don't let that count as "leaving".
+        app.opentv.core.LeaveGuard.handingOff = true
         context.startActivity(intent)
     }
 }

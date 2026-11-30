@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.15.2
+
+- **Fecha ao sair** — ao sair do XutosTV (botão Início, outra app, TV em espera) a app fecha-se e
+  volta a abrir do início. As gravações em curso continuam. Durante uma atualização, o instalador não
+  conta como sair.
+
 ## 0.15.1
 
 - Junta tudo desde a 0.14.3: **sair sem confirmação**, **sem reprodução em segundo plano** e
