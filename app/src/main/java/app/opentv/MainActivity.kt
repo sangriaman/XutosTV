@@ -95,6 +95,21 @@ class MainActivity : ComponentActivity() {
         super.attachBaseContext(app.opentv.core.LocaleUtils.wrap(newBase))
     }
 
+    override fun onStart() {
+        super.onStart()
+        app.opentv.core.LeaveGuard.handingOff = false
+    }
+
+    // XutosTV: leaving the app (Home, another app, TV standby) closes it, so it always starts
+    // fresh and never lingers in the background. Rotation/config changes and the app's own
+    // hand-offs (update installer, a settings page) are the exceptions.
+    override fun onStop() {
+        super.onStop()
+        if (!isChangingConfigurations && !app.opentv.core.LeaveGuard.handingOff) {
+            finishAndRemoveTask()
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()

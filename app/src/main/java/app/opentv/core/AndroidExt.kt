@@ -52,6 +52,7 @@ fun Context.requestIgnoreBatteryOptimizations() {
         Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
         Uri.parse("package:$packageName"),
     ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    LeaveGuard.handingOff = true
     val launched = runCatching { startActivity(direct) }.isSuccess
     if (!launched) {
         runCatching {
