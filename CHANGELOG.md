@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.15.3
+
+- **Sem gravações** — saem o botão Gravar do leitor, as opções de gravar do menu do canal e a entrada
+  Gravações nas Definições. O menu do canal passa a ter Favorito e Ocultar canal.
+
 ## 0.15.2
 
 - **Fecha ao sair** — ao sair do XutosTV (botão Início, outra app, TV em espera) a app fecha-se e
