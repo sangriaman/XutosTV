@@ -10,4 +10,6 @@
     <string name="xutos_cancel_selection">Cancel</string>
     <string name="xutos_select_hint">Press Select, then OK on each channel to pick it.</string>
     <string name="xutos_hide_channel">Hide channel</string>
+    <string name="xutos_all_hidden_title">Pick your channels</string>
+    <string name="xutos_all_hidden_body">All channels start hidden. Go to Settings → Channels, select the ones you want and press Show.</string>
 </resources>

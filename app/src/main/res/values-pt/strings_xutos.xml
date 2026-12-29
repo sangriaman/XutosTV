@@ -9,4 +9,6 @@
     <string name="xutos_cancel_selection">Cancelar</string>
     <string name="xutos_select_hint">Carregue em Selecionar e depois em OK em cada canal para o escolher.</string>
     <string name="xutos_hide_channel">Ocultar canal</string>
+    <string name="xutos_all_hidden_title">Escolha os seus canais</string>
+    <string name="xutos_all_hidden_body">Os canais começam todos ocultos. Vá a Definições → Canais, selecione os que quer ver e carregue em Mostrar.</string>
 </resources>
